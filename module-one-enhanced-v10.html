@@ -3508,4 +3508,24 @@ window.addEventListener('keydown',route,true);
 })();
 </script>
 
+<!-- Clean student navigation implementation -->
+<style>
+#studentTopNav{display:none;height:72px;max-height:72px;width:calc(100% - 32px);max-width:1180px;margin:14px auto;padding:6px;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--shadow);gap:6px;align-items:center;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;box-sizing:border-box}
+#studentTopNav.visible{display:flex}#studentTopNav button{appearance:none;flex:1 0 170px;min-height:48px;border:0;border-radius:11px;background:transparent;color:var(--ink);font:inherit;font-weight:850;line-height:1.2;padding:10px 14px;cursor:pointer;text-align:center}#studentTopNav button:hover{background:#f4f8f7}#studentTopNav button.active{background:var(--greenSoft);color:var(--green);box-shadow:inset 0 -3px 0 var(--green)}
+.app.studentNavMode{display:block!important;width:100%!important;max-width:none!important}.app.studentNavMode>.side{display:none!important}.app.studentNavMode>.main{display:block!important;width:min(1180px,calc(100% - 32px))!important;max-width:1180px!important;min-width:0!important;margin:0 auto!important;padding:0!important;grid-column:auto!important}
+@media(max-width:700px){#studentTopNav{margin:10px auto;height:68px;max-height:68px}#studentTopNav button{flex-basis:145px;font-size:.88rem}.app.studentNavMode>.main{padding:12px!important}}
+</style>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+ const app=document.querySelector('#app');if(!app)return;
+ document.querySelectorAll('#studentTopNav').forEach(n=>n.remove());
+ const nav=document.createElement('nav');nav.id='studentTopNav';nav.setAttribute('aria-label','Lesson sections');
+ const labels=['Overview','Understanding Digital Literacy','Brainstorm Digital Literacy Moments','Craft Your Digital Literacy Story','Review & Export'];
+ const targets=['overview','dimensions','moments','annotated_model','rubric'];
+ labels.forEach((label,i)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.goto=targets[i];b.addEventListener('click',()=>{const original=document.querySelector(`.sidebarNavigation .pageBtn[data-goto="${targets[i]}"]`);if(original)original.click()});nav.appendChild(b)});
+ document.body.insertBefore(nav,app);
+ function sync(){const preview=document.querySelector('.modeNavBtn');const on=!!preview&&preview.classList.contains('active');app.classList.toggle('studentNavMode',on);nav.classList.toggle('visible',on);if(on){app.style.cssText='display:block!important;width:100%!important;max-width:none!important';const m=app.querySelector(':scope>.main');if(m)m.style.cssText='display:block!important;width:calc(100% - 32px)!important;max-width:1180px!important;margin:0 auto!important;padding:0!important'}else{app.removeAttribute('style');const m=app.querySelector(':scope>.main');if(m)m.removeAttribute('style')}const active=document.querySelector('.sidebarNavigation .pageBtn.active');const id=active&&active.dataset.goto;const groups=[['overview'],['dimensions','sort_dimensions','new_page'],['moments','guided_moments','idea_generation','develop_moments'],['annotated_model','draft_intro','draft_moment_1','draft_conclusion','cohesive_narrative'],['rubric','review_export']];[...nav.children].forEach((b,i)=>b.classList.toggle('active',groups[i].includes(id)))}
+ new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});document.addEventListener('click',()=>requestAnimationFrame(sync));sync();
+});
+</script>
 </body></html>
